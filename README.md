@@ -12,15 +12,9 @@ cd mcda-hpo-tutorial
 uv sync
 ```
 
-### Running the Slides
+### Slides
 
-```bash
-cd slides
-npm install
-npm run dev
-```
-
-Open http://localhost:3030 in your browser.
+View the presentation at [smuotoe.github.io/mcda-hpo-tutorial](https://smuotoe.github.io/mcda-hpo-tutorial/)
 
 ## Exercises
 

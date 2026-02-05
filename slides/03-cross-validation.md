@@ -18,9 +18,9 @@ layout: default
 
 <div class="grid grid-cols-2 gap-6 mt-6">
 
-<div>
+<div class="p-4 rounded-lg border border-red-500/30 bg-red-500/5">
 
-### The Problem
+### <span class="text-red-400">The Problem</span>
 
 A single train/validation split is **noisy**. The measured score depends on which
 specific samples land in the validation set.
@@ -31,9 +31,9 @@ specific samples land in the validation set.
 
 </div>
 
-<div>
+<div class="p-4 rounded-lg border border-green-500/30 bg-green-500/5">
 
-### The Solution
+### <span class="text-green-400">The Solution</span>
 
 **K-Fold Cross-Validation** averages performance across K different splits, producing
 a more stable and reliable estimate.

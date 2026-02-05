@@ -299,31 +299,31 @@ layout: default
 
 # Exercises Preview
 
-<div class="text-sm opacity-70 mb-4">
-Practice what you have learned with these hands-on exercises using real-world datasets.
+<div class="text-sm opacity-70 mb-2">
+Practice what you have learned with these hands-on exercises using real-world datasets. Clone <a href="https://github.com/smuotoe/mcda-hpo-tutorial" class="text-blue-400">smuotoe/mcda-hpo-tutorial</a> and open <code>exercises/hpo-exercises.ipynb</code> to get started.
 </div>
 
-<div class="grid grid-cols-2 gap-4 mt-2">
+<div class="grid grid-cols-2 gap-2 mt-1">
 
-<div class="p-4 border border-blue-500/30 bg-blue-500/5 rounded">
+<div class="px-3 py-2 border border-blue-500/30 bg-blue-500/5 rounded">
 <p class="font-bold text-blue-400">Part 1: Grid & Random Search</p>
 <p class="text-sm opacity-70 mt-2">Apply GridSearchCV and RandomizedSearchCV to the Telco Customer Churn dataset. Compare the number of fits, wall-clock time, and best scores.</p>
 <div class="mt-3 text-xs opacity-50">Dataset: <a href="https://github.com/IBM/telco-customer-churn-on-icp4d/blob/master/data/Telco-Customer-Churn.csv" class="text-blue-400">Telco Customer Churn</a></div>
 </div>
 
-<div class="p-4 border border-green-500/30 bg-green-500/5 rounded">
+<div class="px-3 py-2 border border-green-500/30 bg-green-500/5 rounded">
 <p class="font-bold text-green-400">Part 2: Cross-Validation Strategies</p>
 <p class="text-sm opacity-70 mt-2">Experiment with different CV strategies (KFold, StratifiedKFold, RepeatedStratifiedKFold) and scoring metrics on the same data.</p>
 <div class="mt-3 text-xs opacity-50">Focus: Scoring metrics & fold strategies</div>
 </div>
 
-<div class="p-4 border border-purple-500/30 bg-purple-500/5 rounded">
+<div class="px-3 py-2 border border-purple-500/30 bg-purple-500/5 rounded">
 <p class="font-bold text-purple-400">Part 3: Bayesian Optimization with Optuna</p>
 <p class="text-sm opacity-70 mt-2">Use Optuna to tune a gradient boosting model on the California Housing dataset. Visualize optimization history and parameter importance.</p>
 <div class="mt-3 text-xs opacity-50">Dataset: <a href="https://scikit-learn.org/stable/datasets/real_world.html#california-housing-dataset" class="text-purple-400">California Housing</a></div>
 </div>
 
-<div class="p-4 border border-orange-500/30 bg-orange-500/5 rounded">
+<div class="px-3 py-2 border border-orange-500/30 bg-orange-500/5 rounded">
 <p class="font-bold text-orange-400">Part 4: Strategy Comparison</p>
 <p class="text-sm opacity-70 mt-2">Run all three HPO strategies on the same problem with an equal trial budget. Compare convergence speed, final performance, and variance.</p>
 <div class="mt-3 text-xs opacity-50">Goal: Head-to-head comparison</div>
