@@ -10,12 +10,6 @@ class: flex flex-col justify-center
 
 Reliable evaluation during hyperparameter search.
 
-<div class="mt-6 text-sm opacity-70">
-Averaging across multiple data splits produces stable,
-trustworthy performance estimates -- the foundation of
-any serious HPO workflow.
-</div>
-
 ---
 layout: default
 ---
@@ -289,41 +283,41 @@ layout: default
 <table class="w-full text-xs border border-gray-600">
 <thead>
 <tr class="border-b-2 border-blue-500 bg-blue-500/20">
-<th class="text-left py-1 px-2 border-r border-gray-600">Metric</th>
-<th class="text-left py-1 px-2 border-r border-gray-600">Task</th>
-<th class="text-left py-1 px-2">When to Use</th>
+<th class="text-left py-0.5 px-2 border-r border-gray-600">Metric</th>
+<th class="text-left py-0.5 px-2 border-r border-gray-600">Task</th>
+<th class="text-left py-0.5 px-2">When to Use</th>
 </tr>
 </thead>
 <tbody>
 <tr class="border-b border-gray-600">
-<td class="py-1 px-2 border-r border-gray-600 font-mono text-blue-400">accuracy</td>
-<td class="py-1 px-2 border-r border-gray-600">Classification</td>
-<td class="py-1 px-2 opacity-70">Balanced classes</td>
+<td class="py-0.5 px-2 border-r border-gray-600 font-mono text-blue-400">accuracy</td>
+<td class="py-0.5 px-2 border-r border-gray-600">Classification</td>
+<td class="py-0.5 px-2 opacity-70">Balanced classes</td>
 </tr>
 <tr class="border-b border-gray-600">
-<td class="py-1 px-2 border-r border-gray-600 font-mono text-blue-400">f1</td>
-<td class="py-1 px-2 border-r border-gray-600">Classification</td>
-<td class="py-1 px-2 opacity-70">Imbalanced classes</td>
+<td class="py-0.5 px-2 border-r border-gray-600 font-mono text-blue-400">f1</td>
+<td class="py-0.5 px-2 border-r border-gray-600">Classification</td>
+<td class="py-0.5 px-2 opacity-70">Imbalanced classes</td>
 </tr>
 <tr class="border-b border-gray-600">
-<td class="py-1 px-2 border-r border-gray-600 font-mono text-blue-400">roc_auc</td>
-<td class="py-1 px-2 border-r border-gray-600">Classification</td>
-<td class="py-1 px-2 opacity-70">Ranking / threshold tuning</td>
+<td class="py-0.5 px-2 border-r border-gray-600 font-mono text-blue-400">roc_auc</td>
+<td class="py-0.5 px-2 border-r border-gray-600">Classification</td>
+<td class="py-0.5 px-2 opacity-70">Ranking / threshold tuning</td>
 </tr>
 <tr class="border-b border-gray-600">
-<td class="py-1 px-2 border-r border-gray-600 font-mono text-blue-400">precision / recall</td>
-<td class="py-1 px-2 border-r border-gray-600">Classification</td>
-<td class="py-1 px-2 opacity-70">Cost-sensitive (FP vs FN trade-off)</td>
+<td class="py-0.5 px-2 border-r border-gray-600 font-mono text-blue-400">precision / recall</td>
+<td class="py-0.5 px-2 border-r border-gray-600">Classification</td>
+<td class="py-0.5 px-2 opacity-70">Cost-sensitive (FP vs FN trade-off)</td>
 </tr>
 <tr class="border-b border-gray-600">
-<td class="py-1 px-2 border-r border-gray-600 font-mono text-blue-400">neg_mean_squared_error</td>
-<td class="py-1 px-2 border-r border-gray-600">Regression</td>
-<td class="py-1 px-2 opacity-70">General regression</td>
+<td class="py-0.5 px-2 border-r border-gray-600 font-mono text-blue-400">neg_mean_squared_error</td>
+<td class="py-0.5 px-2 border-r border-gray-600">Regression</td>
+<td class="py-0.5 px-2 opacity-70">General regression</td>
 </tr>
 <tr>
-<td class="py-1 px-2 border-r border-gray-600 font-mono text-blue-400">r2</td>
-<td class="py-1 px-2 border-r border-gray-600">Regression</td>
-<td class="py-1 px-2 opacity-70">Explained variance</td>
+<td class="py-0.5 px-2 border-r border-gray-600 font-mono text-blue-400">r2</td>
+<td class="py-0.5 px-2 border-r border-gray-600">Regression</td>
+<td class="py-0.5 px-2 opacity-70">Explained variance</td>
 </tr>
 </tbody>
 </table>
@@ -344,7 +338,7 @@ grid_search = GridSearchCV(
 </div>
 
 <div class="mt-1 text-xs opacity-70">
-The <code>refit</code> parameter tells GridSearchCV which metric to use when selecting the best model. Even though all three metrics are computed, only <code>refit</code> determines <code>best_params_</code>. This matters when metrics disagree on which configuration is best.
+The <code>refit</code> parameter selects which metric determines <code>best_params_</code> when multiple scoring metrics are computed.
 | <a href="https://scikit-learn.org/stable/modules/model_evaluation.html#scoring-parameter" class="text-blue-400">scikit-learn Scoring Docs</a>
 </div>
 

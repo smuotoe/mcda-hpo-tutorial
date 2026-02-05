@@ -52,8 +52,8 @@ layout: default
 <div class="grid grid-cols-3 gap-8 mt-10">
 
 <div class="text-center p-6 border rounded border-blue-500/30 bg-blue-500/5">
-  <div class="text-3xl font-bold text-blue-400 mb-3">G / R</div>
-  <h3 class="text-lg font-semibold text-blue-400">Grid & Random Search</h3>
+  <div class="text-3xl font-bold text-blue-400 mb-3">Grid & Random Search</div>
+  <h3 class="text-lg font-semibold text-blue-400"></h3>
   <p class="text-sm opacity-70 mt-2">Exhaustive and sampling-based strategies with scikit-learn</p>
 </div>
 
@@ -64,8 +64,8 @@ layout: default
 </div>
 
 <div class="text-center p-6 border rounded border-orange-500/30 bg-orange-500/5">
-  <div class="text-3xl font-bold text-orange-400 mb-3">Bayes</div>
-  <h3 class="text-lg font-semibold text-orange-400">Bayesian Optimization</h3>
+  <div class="text-3xl font-bold text-orange-400 mb-3">Bayesian Optimization</div>
+  <h3 class="text-lg font-semibold text-orange-400"></h3>
   <p class="text-sm opacity-70 mt-2">Intelligent, model-guided search with Optuna</p>
 </div>
 

@@ -117,24 +117,24 @@ layout: default
 </thead>
 <tbody>
 <tr class="border-b border-gray-600">
+<td class="py-2 px-3 border-r border-gray-600 font-medium text-blue-400">Gradient Boosting <span class="font-normal text-xs opacity-70">(XGBoost, LightGBM)</span></td>
+<td class="py-2 px-3"><code>n_estimators</code>, <code>learning_rate</code>, <code>max_depth</code>, <code>subsample</code></td>
+</tr>
+<tr class="border-b border-gray-600">
 <td class="py-2 px-3 border-r border-gray-600 font-medium text-blue-400">Random Forest</td>
 <td class="py-2 px-3"><code>n_estimators</code>, <code>max_depth</code>, <code>min_samples_split</code>, <code>max_features</code></td>
 </tr>
 <tr class="border-b border-gray-600">
-<td class="py-2 px-3 border-r border-gray-600 font-medium text-blue-400">Gradient Boosting</td>
-<td class="py-2 px-3"><code>n_estimators</code>, <code>learning_rate</code>, <code>max_depth</code>, <code>subsample</code></td>
+<td class="py-2 px-3 border-r border-gray-600 font-medium text-blue-400">Neural Networks</td>
+<td class="py-2 px-3"><code>hidden_layer_sizes</code>, <code>learning_rate</code>, <code>batch_size</code>, <code>dropout</code></td>
 </tr>
 <tr class="border-b border-gray-600">
-<td class="py-2 px-3 border-r border-gray-600 font-medium text-blue-400">SVM</td>
-<td class="py-2 px-3"><code>C</code>, <code>kernel</code>, <code>gamma</code></td>
-</tr>
-<tr class="border-b border-gray-600">
-<td class="py-2 px-3 border-r border-gray-600 font-medium text-blue-400">Logistic Regression</td>
-<td class="py-2 px-3"><code>C</code>, <code>penalty</code>, <code>solver</code></td>
+<td class="py-2 px-3 border-r border-gray-600 font-medium text-blue-400">Transformers</td>
+<td class="py-2 px-3"><code>num_heads</code>, <code>num_layers</code>, <code>d_model</code>, <code>learning_rate</code></td>
 </tr>
 <tr>
-<td class="py-2 px-3 border-r border-gray-600 font-medium text-blue-400">KNN</td>
-<td class="py-2 px-3"><code>n_neighbors</code>, <code>weights</code>, <code>metric</code></td>
+<td class="py-2 px-3 border-r border-gray-600 font-medium text-blue-400">UMAP</td>
+<td class="py-2 px-3"><code>n_neighbors</code>, <code>min_dist</code>, <code>n_components</code>, <code>metric</code></td>
 </tr>
 </tbody>
 </table>
@@ -145,12 +145,12 @@ Most hyperparameters control model complexity (how flexible the model is). Highe
 </div>
 
 <div class="mt-2 text-xs opacity-70">
-Sources: <a href="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html">RandomForestClassifier</a>,
-<a href="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.GradientBoostingClassifier.html">GradientBoostingClassifier</a>,
-<a href="https://scikit-learn.org/stable/modules/generated/sklearn.svm.SVC.html">SVC</a>,
-<a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html">LogisticRegression</a>,
-<a href="https://scikit-learn.org/stable/modules/generated/sklearn.neighbors.KNeighborsClassifier.html">KNeighborsClassifier</a>
--- scikit-learn 1.8.0 documentation
+Sources: <a href="https://xgboost.readthedocs.io/en/stable/parameter.html">XGBoost</a>,
+<a href="https://lightgbm.readthedocs.io/en/stable/Parameters.html">LightGBM</a>,
+<a href="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html">RandomForestClassifier</a>,
+<a href="https://scikit-learn.org/stable/modules/generated/sklearn.neural_network.MLPClassifier.html">MLPClassifier</a>,
+<a href="https://huggingface.co/docs/transformers">HF Transformers</a>,
+<a href="https://umap-learn.readthedocs.io/en/latest/parameters.html">UMAP</a>
 </div>
 
 ---
@@ -212,7 +212,7 @@ layout: default
   <div class="text-lg font-bold text-blue-400 mb-2">Categorical</div>
   <div class="text-sm opacity-70 mb-3">Finite set of choices</div>
   <div class="p-2 bg-blue-500/10 rounded font-mono text-xs">
-    kernel in {linear, rbf, poly}
+    boosting_type in {gbdt, dart}
   </div>
 </div>
 
@@ -220,7 +220,7 @@ layout: default
   <div class="text-lg font-bold text-green-400 mb-2">Integer</div>
   <div class="text-sm opacity-70 mb-3">Whole numbers in a range</div>
   <div class="p-2 bg-green-500/10 rounded font-mono text-xs">
-    n_estimators in [50, 500]
+    num_leaves in [20, 300]
   </div>
 </div>
 
@@ -237,11 +237,11 @@ layout: default
 <div class="mt-6">
 
 ```python
-# scikit-learn parameter grid example
+# LightGBM parameter grid example
 param_grid = {
-    "kernel": ["linear", "rbf"],       # categorical
-    "n_estimators": [50, 100, 200],    # integer (discrete choices)
-    "C": [0.1, 1.0, 10.0],            # continuous (discrete choices)
+    "boosting_type": ["gbdt", "dart"],   # categorical
+    "num_leaves": [31, 63, 127],         # integer
+    "learning_rate": [0.01, 0.1, 0.3],   # continuous
 }
 ```
 
@@ -249,6 +249,10 @@ param_grid = {
 
 <div class="mt-3 text-sm opacity-70">
 The type of search space determines which HPO strategies you can use. Grid search requires discrete values for all parameters, while random search and Bayesian optimization can sample from continuous distributions natively.
+</div>
+
+<div class="mt-2 text-xs opacity-70">
+Source: <a href="https://lightgbm.readthedocs.io/en/stable/Parameters.html">LightGBM Parameters documentation</a>
 </div>
 
 ---
@@ -314,25 +318,45 @@ layout: default
 
 # HPO Strategy Overview
 
-<div class="mt-4">
-
-```mermaid
-flowchart LR
-    A["Manual\nTuning"] -->|"Intuition"| B["Grid\nSearch"]
-    B -->|"Exhaustive"| C["Random\nSearch"]
-    C -->|"Sampling"| D["Bayesian\nOptimization"]
-    style A fill:#1e3a5f,stroke:#3b82f6,color:#fff
-    style B fill:#1e3a5f,stroke:#3b82f6,color:#fff
-    style C fill:#1e3a5f,stroke:#3b82f6,color:#fff
-    style D fill:#1a3a2a,stroke:#22c55e,color:#fff
-```
-
+<div class="mt-3">
+  <!-- Axis labels -->
+  <div class="flex justify-between text-xs opacity-50 mb-1 px-1">
+    <span>Simple / Manual</span>
+    <span>Sophisticated / Automated</span>
+  </div>
+  <!-- Gradient bar -->
+  <div class="relative h-2 rounded-full" style="background: linear-gradient(to right, #64748b 0%, #3b82f6 30%, #3b82f6 60%, #22c55e 100%);">
+  </div>
+  <!-- Strategy markers -->
+  <div class="relative flex justify-between mt-0">
+    <div class="flex flex-col items-center" style="width: 25%;">
+      <div class="w-3 h-3 rounded-full bg-gray-400 border-2 border-gray-300 -mt-2.5 z-10"></div>
+      <div class="text-xs font-bold text-gray-400 mt-1">Manual</div>
+    </div>
+    <div class="flex flex-col items-center" style="width: 25%;">
+      <div class="w-3 h-3 rounded-full bg-blue-500 border-2 border-blue-300 -mt-2.5 z-10"></div>
+      <div class="text-xs font-bold text-blue-400 mt-1">Grid Search</div>
+    </div>
+    <div class="flex flex-col items-center" style="width: 25%;">
+      <div class="w-3 h-3 rounded-full bg-blue-500 border-2 border-blue-300 -mt-2.5 z-10"></div>
+      <div class="text-xs font-bold text-blue-400 mt-1">Random Search</div>
+    </div>
+    <div class="flex flex-col items-center" style="width: 25%;">
+      <div class="w-3 h-3 rounded-full bg-green-500 border-2 border-green-300 -mt-2.5 z-10"></div>
+      <div class="text-xs font-bold text-green-400 mt-1">Bayesian Opt.</div>
+    </div>
+  </div>
+  <!-- Tradeoff annotations -->
+  <div class="flex justify-between text-xs mt-1 px-1">
+    <span class="text-gray-400/60">More control, less efficient</span>
+    <span class="text-green-400/60">Less control, more efficient</span>
+  </div>
 </div>
 
 <div class="grid grid-cols-4 gap-3 mt-6">
 
-<div class="p-3 border border-blue-500/30 bg-blue-500/5 rounded text-center">
-  <div class="text-sm font-bold text-blue-400 mb-2">Manual Tuning</div>
+<div class="p-3 border border-gray-500/30 bg-gray-500/5 rounded text-center">
+  <div class="text-sm font-bold text-gray-400 mb-2">Manual Tuning</div>
   <div class="text-xs opacity-70">Trial and error based on experience. No guarantees.</div>
 </div>
 

@@ -80,17 +80,17 @@ layout: default
 # GridSearchCV in Practice
 
 ```python
-from sklearn.ensemble import RandomForestClassifier
+from lightgbm import LGBMClassifier
 from sklearn.model_selection import GridSearchCV
 
 param_grid = {
     "n_estimators": [50, 100, 200],
-    "max_depth": [3, 5, 10, None],
-    "min_samples_split": [2, 5, 10],
+    "max_depth": [3, 5, 10],
+    "learning_rate": [0.01, 0.1, 0.3],
 }
 
 grid_search = GridSearchCV(
-    RandomForestClassifier(random_state=42),
+    LGBMClassifier(random_state=42, verbosity=-1),
     param_grid,
     cv=5,
     scoring="accuracy",
@@ -100,11 +100,11 @@ grid_search.fit(X_train, y_train)
 ```
 
 <div class="mt-3 p-3 border-l-4 border-purple-500 bg-purple-500/10 text-sm">
-3 x 4 x 3 = <span class="font-bold text-purple-400">36 combinations</span> x 5 folds = <span class="font-bold text-purple-400">180 total fits</span>
+3 x 3 x 3 = <span class="font-bold text-purple-400">27 combinations</span> x 5 folds = <span class="font-bold text-purple-400">135 total fits</span>
 </div>
 
 <div class="mt-2 text-sm opacity-70">
-Each parameter in <code>param_grid</code> is a list of values to try. GridSearchCV evaluates every possible combination using cross-validation, then selects the configuration with the highest score. The <code>n_jobs=-1</code> flag uses all CPU cores to run folds in parallel.
+Each parameter in <code>param_grid</code> is a list of values to try. GridSearchCV evaluates every possible combination using cross-validation, then selects the configuration with the highest score. The <code>verbosity=-1</code> flag suppresses LightGBM's training logs.
 </div>
 
 ---
@@ -115,7 +115,7 @@ layout: default
 
 ```python
 print(grid_search.best_params_)
-# {'max_depth': 10, 'min_samples_split': 2, 'n_estimators': 200}
+# {'learning_rate': 0.1, 'max_depth': 5, 'n_estimators': 200}
 
 print(f"Best CV Score: {grid_search.best_score_:.4f}")
 # Best CV Score: 0.9234
@@ -123,90 +123,97 @@ print(f"Best CV Score: {grid_search.best_score_:.4f}")
 
 <div class="mt-4">
 
-```python
-# Full results as a DataFrame
-import polars as pl
-
-results = pl.DataFrame(grid_search.cv_results_)
-results.select(
-    "param_max_depth",
-    "param_n_estimators",
-    "mean_test_score",
-    "rank_test_score",
-)
-```
+<table class="w-full text-sm border border-gray-600">
+<thead>
+<tr class="border-b-2 border-blue-500 bg-blue-500/20">
+<th class="text-left py-2 px-3 border-r border-gray-600">Attribute</th>
+<th class="text-left py-2 px-3">Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr class="border-b border-gray-600">
+<td class="py-2 px-3 border-r border-gray-600 font-mono text-blue-400">best_params_</td>
+<td class="py-2 px-3 opacity-70">Dict of the best hyperparameter combination</td>
+</tr>
+<tr class="border-b border-gray-600">
+<td class="py-2 px-3 border-r border-gray-600 font-mono text-blue-400">best_score_</td>
+<td class="py-2 px-3 opacity-70">Mean CV score of the best combination</td>
+</tr>
+<tr class="border-b border-gray-600">
+<td class="py-2 px-3 border-r border-gray-600 font-mono text-blue-400">best_estimator_</td>
+<td class="py-2 px-3 opacity-70">The model refitted on the full training set</td>
+</tr>
+<tr>
+<td class="py-2 px-3 border-r border-gray-600 font-mono text-blue-400">cv_results_</td>
+<td class="py-2 px-3 opacity-70">Dict with scores for every combination tested</td>
+</tr>
+</tbody>
+</table>
 
 </div>
 
 <div class="mt-3 text-sm opacity-70">
-After fitting, GridSearchCV stores the best configuration in <code>best_params_</code> and its cross-validated score in <code>best_score_</code>. The full <code>cv_results_</code> dictionary contains the score for every combination tested -- useful for understanding how sensitive performance is to each hyperparameter.
-</div>
-
-<div class="mt-2 p-3 border-l-4 border-blue-500 bg-blue-500/10 text-sm">
-<code>cv_results_</code> is a dictionary with arrays for every metric, parameter, and fold.
-Convert it to a Polars DataFrame for easy inspection and sorting.
+These attributes are available after calling <code>.fit()</code>. The same attributes apply to <code>RandomizedSearchCV</code> as well. Use <code>cv_results_</code> to inspect how sensitive performance is to each hyperparameter.
 </div>
 
 ---
 layout: default
 ---
 
-# Grid Search Limitations
+# Why Grid Search Falls Short
 
-<div class="grid grid-cols-2 gap-6 mt-4">
+<div class="grid grid-cols-3 gap-4 mt-6">
 
-<div>
-
-<div class="text-sm font-semibold text-blue-400 mb-3">Optimum falls between grid points</div>
-
-<div class="border border-gray-600 rounded p-4 bg-gray-800/30">
-
-<div class="grid grid-cols-4 gap-3">
-<div v-for="i in 16" class="w-4 h-4 rounded-full bg-blue-500/40 mx-auto"></div>
+<div class="p-4 rounded-lg border border-red-500/30 bg-red-500/5">
+  <div class="text-3xl font-bold text-red-400 mb-2">5<sup class="text-lg">d</sup></div>
+  <div class="text-sm font-semibold text-red-400">Exponential Scaling</div>
+  <div class="text-sm opacity-70 mt-2">Each new hyperparameter multiplies total evaluations. 5 params with 10 values each = <span class="font-bold text-red-400">100,000</span> fits.</div>
 </div>
 
-<div class="mt-3 text-center">
-<span class="text-xs text-orange-400 font-semibold">True optimum sits between points</span>
+<div class="p-4 rounded-lg border border-yellow-500/30 bg-yellow-500/5">
+  <div class="text-3xl font-bold text-yellow-400 mb-2">90%</div>
+  <div class="text-sm font-semibold text-yellow-400">Wasted Compute</div>
+  <div class="text-sm opacity-70 mt-2">Most hyperparameters have little effect on performance. Grid search wastes budget exhaustively testing unimportant dimensions.</div>
 </div>
 
-<div class="mt-2 text-xs opacity-60 text-center">
-Evenly spaced grid with 4 x 4 = 16 evaluations,<br/>
-but the best region is never sampled.
-</div>
-
+<div class="p-4 rounded-lg border border-orange-500/30 bg-orange-500/5">
+  <div class="text-3xl font-bold text-orange-400 mb-2">[...]</div>
+  <div class="text-sm font-semibold text-orange-400">Fixed Grid Only</div>
+  <div class="text-sm opacity-70 mt-2">Values must be discrete lists. Cannot sample from continuous distributions -- the best configuration likely falls between your grid points.</div>
 </div>
 
 </div>
 
-<div>
-
-<div class="text-sm font-semibold text-red-400 mb-3">Key limitations</div>
-
-<div class="space-y-2 text-sm">
-<div class="flex items-start gap-2">
-  <span class="text-red-400 font-bold shrink-0">--</span>
-  <span>Exponential scaling with number of parameters</span>
+<div class="mt-6">
+<div class="text-sm opacity-50">The cost of being exhaustive</div>
+<div class="text-xs opacity-40 mb-1">p = params, v = values each</div>
+<div class="grid grid-cols-5 gap-2 text-center" style="height: 120px;">
+  <div class="flex flex-col justify-end items-center">
+    <div class="text-xs opacity-70 mb-1">125</div>
+    <div class="w-10 bg-blue-500/40 rounded-t" style="height: 5px;"></div>
+    <div class="text-xs opacity-50 mt-1">3p / 5v</div>
+  </div>
+  <div class="flex flex-col justify-end items-center">
+    <div class="text-xs opacity-70 mb-1">625</div>
+    <div class="w-10 bg-blue-500/50 rounded-t" style="height: 10px;"></div>
+    <div class="text-xs opacity-50 mt-1">4p / 5v</div>
+  </div>
+  <div class="flex flex-col justify-end items-center">
+    <div class="text-xs text-yellow-400 mb-1">3,125</div>
+    <div class="w-10 bg-yellow-500/50 rounded-t" style="height: 24px;"></div>
+    <div class="text-xs opacity-50 mt-1">5p / 5v</div>
+  </div>
+  <div class="flex flex-col justify-end items-center">
+    <div class="text-xs text-orange-400 mb-1">10,000</div>
+    <div class="w-10 bg-orange-500/50 rounded-t" style="height: 48px;"></div>
+    <div class="text-xs opacity-50 mt-1">4p / 10v</div>
+  </div>
+  <div class="flex flex-col justify-end items-center">
+    <div class="text-xs font-bold text-red-400 mb-1">100,000</div>
+    <div class="w-10 bg-red-500/60 rounded-t" style="height: 80px;"></div>
+    <div class="text-xs opacity-50 mt-1">5p / 10v</div>
+  </div>
 </div>
-<div class="flex items-start gap-2">
-  <span class="text-red-400 font-bold shrink-0">--</span>
-  <span>Wastes budget evaluating unimportant dimensions</span>
-</div>
-<div class="flex items-start gap-2">
-  <span class="text-red-400 font-bold shrink-0">--</span>
-  <span>Misses optima that fall between grid points</span>
-</div>
-<div class="flex items-start gap-2">
-  <span class="text-red-400 font-bold shrink-0">--</span>
-  <span>Cannot handle continuous distributions natively</span>
-</div>
-</div>
-
-<div class="mt-3 p-3 border-l-4 border-orange-500 bg-orange-500/10 text-sm">
-Grid search scales poorly: adding one more hyperparameter multiplies the total work by the number of values for that parameter. With 5 hyperparameters and 10 values each, you would need 100,000 evaluations -- and most of that compute is wasted on unimportant parameter combinations.
-</div>
-
-</div>
-
 </div>
 
 ---
@@ -355,14 +362,8 @@ param_distributions = {
 }
 
 random_search = RandomizedSearchCV(
-    RandomForestClassifier(random_state=42),
-    param_distributions,
-    n_iter=50,
-    cv=5,
-    scoring="accuracy",
-    random_state=42,
-    n_jobs=-1,
-)
+    RandomForestClassifier(random_state=42), param_distributions,
+    n_iter=50, cv=5, scoring="accuracy", random_state=42, n_jobs=-1)
 random_search.fit(X_train, y_train)
 ```
 
@@ -372,7 +373,7 @@ combinations in our grid search example, but drawn from a <span class="text-purp
 </div>
 
 <div class="mt-1 text-xs opacity-70">
-Unlike grid search, the parameter values come from continuous distributions (like <code>randint</code> and <code>uniform</code>) rather than fixed lists. Each of the 50 iterations samples a random combination from these distributions, so every trial explores a unique point in the space rather than being constrained to a predefined grid.
+Values are sampled from continuous distributions (<code>randint</code>, <code>uniform</code>) rather than fixed lists -- each trial explores a unique point in the space.
 </div>
 
 ---

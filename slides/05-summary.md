@@ -53,7 +53,7 @@ layout: default
 <td class="py-2 px-3 border-r border-gray-600 font-semibold">Parallelizable</td>
 <td class="py-2 px-3 border-r border-gray-600">Yes</td>
 <td class="py-2 px-3 border-r border-gray-600">Yes</td>
-<td class="py-2 px-3">Partially</td>
+<td class="py-2 px-3">Partially<sup>*</sup></td>
 </tr>
 <tr class="border-b border-gray-600">
 <td class="py-2 px-3 border-r border-gray-600 font-semibold">Continuous Params</td>
@@ -77,7 +77,11 @@ layout: default
 </table>
 </div>
 
-<div class="mt-3 text-xs opacity-70">
+<div class="mt-2 text-xs opacity-50">
+<sup>*</sup>Optuna supports parallel trials, but each parallel trial is chosen without knowing the results of still-running ones, reducing the sample efficiency advantage.
+</div>
+
+<div class="mt-1 text-xs opacity-70">
 Sources: <a href="https://jmlr.org/papers/v13/bergstra12a.html">Bergstra & Bengio (2012)</a> | <a href="https://arxiv.org/abs/1907.10902">Akiba et al. (2019)</a>
 </div>
 
@@ -120,34 +124,34 @@ layout: default
 
 # Best Practices Checklist
 
-<div class="grid grid-cols-2 gap-3 mt-4">
+<div class="grid grid-cols-2 gap-2 mt-2">
 
-<div class="p-3 border-l-4 border-blue-500 bg-blue-500/10 text-sm">
+<div class="px-3 py-2 border-l-4 border-blue-500 bg-blue-500/10 text-sm">
 <p class="font-semibold text-blue-400">1. Always hold out a test set</p>
 <p class="opacity-70 mt-1">Never use the test set during HPO. Split data into train+val and test before anything else.</p>
 </div>
 
-<div class="p-3 border-l-4 border-blue-500 bg-blue-500/10 text-sm">
+<div class="px-3 py-2 border-l-4 border-blue-500 bg-blue-500/10 text-sm">
 <p class="font-semibold text-blue-400">2. Use stratified CV for classification</p>
 <p class="opacity-70 mt-1">StratifiedKFold preserves class distribution. Critical for imbalanced datasets.</p>
 </div>
 
-<div class="p-3 border-l-4 border-green-500 bg-green-500/10 text-sm">
+<div class="px-3 py-2 border-l-4 border-green-500 bg-green-500/10 text-sm">
 <p class="font-semibold text-green-400">3. Start broad, then narrow</p>
 <p class="opacity-70 mt-1">Begin with Random Search to identify promising regions, then refine with Bayesian optimization.</p>
 </div>
 
-<div class="p-3 border-l-4 border-green-500 bg-green-500/10 text-sm">
+<div class="px-3 py-2 border-l-4 border-green-500 bg-green-500/10 text-sm">
 <p class="font-semibold text-green-400">4. Use log-uniform for scale parameters</p>
 <p class="opacity-70 mt-1">Learning rates and regularization strengths span orders of magnitude. Use <code>log=True</code>.</p>
 </div>
 
-<div class="p-3 border-l-4 border-purple-500 bg-purple-500/10 text-sm">
+<div class="px-3 py-2 border-l-4 border-purple-500 bg-purple-500/10 text-sm">
 <p class="font-semibold text-purple-400">5. Set a computational budget</p>
 <p class="opacity-70 mt-1">Decide <code>n_trials</code> / <code>n_iter</code> upfront. Diminishing returns typically appear after ~100 trials.</p>
 </div>
 
-<div class="p-3 border-l-4 border-purple-500 bg-purple-500/10 text-sm">
+<div class="px-3 py-2 border-l-4 border-purple-500 bg-purple-500/10 text-sm">
 <p class="font-semibold text-purple-400">6. Track and compare experiments</p>
 <p class="opacity-70 mt-1">Save results across runs. Optuna's <code>study.trials_dataframe()</code> makes comparison easy.</p>
 </div>
@@ -266,25 +270,25 @@ layout: default
 <div class="p-3 border border-blue-500/30 bg-blue-500/5 rounded">
 <p class="font-semibold text-sm text-blue-400">1. scikit-learn: Tuning Hyperparameters</p>
 <p class="text-xs opacity-70 mt-1">Official guide covering GridSearchCV, RandomizedSearchCV, and successive halving.</p>
-<a href="https://scikit-learn.org/stable/modules/grid_search.html" class="text-xs text-blue-400 mt-1 block">scikit-learn.org/stable/modules/grid_search.html</a>
+<a href="https://scikit-learn.org/stable/modules/grid_search.html" class="text-xs text-blue-400 mt-1 inline-block">scikit-learn.org/stable/modules/grid_search.html</a>
 </div>
 
 <div class="p-3 border border-purple-500/30 bg-purple-500/5 rounded">
 <p class="font-semibold text-sm text-purple-400">2. Optuna Documentation</p>
 <p class="text-xs opacity-70 mt-1">Define-by-run API reference, tutorials, and visualization tools.</p>
-<a href="https://optuna.readthedocs.io/" class="text-xs text-purple-400 mt-1 block">optuna.readthedocs.io</a>
+<a href="https://optuna.readthedocs.io/" class="text-xs text-purple-400 mt-1 inline-block">optuna.readthedocs.io</a>
 </div>
 
 <div class="p-3 border border-green-500/30 bg-green-500/5 rounded">
 <p class="font-semibold text-sm text-green-400">3. Bergstra & Bengio (2012)</p>
 <p class="text-xs opacity-70 mt-1">"Random Search for Hyper-Parameter Optimization." JMLR, 13(10):281-305.</p>
-<a href="https://jmlr.org/papers/v13/bergstra12a.html" class="text-xs text-green-400 mt-1 block">jmlr.org/papers/v13/bergstra12a.html</a>
+<a href="https://jmlr.org/papers/v13/bergstra12a.html" class="text-xs text-green-400 mt-1 inline-block">jmlr.org/papers/v13/bergstra12a.html</a>
 </div>
 
 <div class="p-3 border border-orange-500/30 bg-orange-500/5 rounded">
 <p class="font-semibold text-sm text-orange-400">4. Akiba et al. (2019)</p>
 <p class="text-xs opacity-70 mt-1">"Optuna: A Next-generation Hyperparameter Optimization Framework." KDD 2019.</p>
-<a href="https://arxiv.org/abs/1907.10902" class="text-xs text-orange-400 mt-1 block">arxiv.org/abs/1907.10902</a>
+<a href="https://arxiv.org/abs/1907.10902" class="text-xs text-orange-400 mt-1 inline-block">arxiv.org/abs/1907.10902</a>
 </div>
 
 </div>
@@ -304,7 +308,7 @@ Practice what you have learned with these hands-on exercises using real-world da
 <div class="p-4 border border-blue-500/30 bg-blue-500/5 rounded">
 <p class="font-bold text-blue-400">Part 1: Grid & Random Search</p>
 <p class="text-sm opacity-70 mt-2">Apply GridSearchCV and RandomizedSearchCV to the Telco Customer Churn dataset. Compare the number of fits, wall-clock time, and best scores.</p>
-<div class="mt-3 text-xs opacity-50">Dataset: Telco Customer Churn</div>
+<div class="mt-3 text-xs opacity-50">Dataset: <a href="https://github.com/IBM/telco-customer-churn-on-icp4d/blob/master/data/Telco-Customer-Churn.csv" class="text-blue-400">Telco Customer Churn</a></div>
 </div>
 
 <div class="p-4 border border-green-500/30 bg-green-500/5 rounded">
@@ -316,7 +320,7 @@ Practice what you have learned with these hands-on exercises using real-world da
 <div class="p-4 border border-purple-500/30 bg-purple-500/5 rounded">
 <p class="font-bold text-purple-400">Part 3: Bayesian Optimization with Optuna</p>
 <p class="text-sm opacity-70 mt-2">Use Optuna to tune a gradient boosting model on the California Housing dataset. Visualize optimization history and parameter importance.</p>
-<div class="mt-3 text-xs opacity-50">Dataset: California Housing</div>
+<div class="mt-3 text-xs opacity-50">Dataset: <a href="https://scikit-learn.org/stable/datasets/real_world.html#california-housing-dataset" class="text-purple-400">California Housing</a></div>
 </div>
 
 <div class="p-4 border border-orange-500/30 bg-orange-500/5 rounded">

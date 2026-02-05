@@ -120,7 +120,7 @@ The surrogate model gets more accurate with each trial, focusing search on the m
 <div class="grid grid-cols-2 gap-4">
 
 <div class="p-3 rounded border border-gray-500/30 bg-gray-500/5">
-  <div class="text-xs font-semibold text-blue-400 mb-2">Iteration 1 -- 3 random points</div>
+  <div class="text-xs font-semibold text-blue-400 mb-2">Iteration 1 --> 3 random points</div>
   <div class="h-24 rounded bg-gray-800/50 flex items-center justify-center relative overflow-hidden">
     <div class="absolute bottom-0 left-0 right-0 h-12 opacity-30" style="background: linear-gradient(90deg, #3b82f6 0%, #22c55e 25%, #3b82f6 50%, #ef4444 75%, #3b82f6 100%)"></div>
     <div class="absolute w-2 h-2 rounded-full bg-blue-400" style="left: 20%; bottom: 30%"></div>
@@ -131,7 +131,7 @@ The surrogate model gets more accurate with each trial, focusing search on the m
 </div>
 
 <div class="p-3 rounded border border-gray-500/30 bg-gray-500/5">
-  <div class="text-xs font-semibold text-blue-400 mb-2">Iteration 2 -- 5 points</div>
+  <div class="text-xs font-semibold text-blue-400 mb-2">Iteration 2 --> 5 points</div>
   <div class="h-24 rounded bg-gray-800/50 flex items-center justify-center relative overflow-hidden">
     <div class="absolute bottom-0 left-0 right-0 h-12 opacity-50" style="background: linear-gradient(90deg, #3b82f6 0%, #22c55e 20%, #22c55e 35%, #3b82f6 50%, #ef4444 75%, #3b82f6 100%)"></div>
     <div class="absolute w-2 h-2 rounded-full bg-blue-400" style="left: 15%; bottom: 30%"></div>
@@ -144,7 +144,7 @@ The surrogate model gets more accurate with each trial, focusing search on the m
 </div>
 
 <div class="p-3 rounded border border-gray-500/30 bg-gray-500/5">
-  <div class="text-xs font-semibold text-green-400 mb-2">Iteration 3 -- 7 points, acquisition narrows</div>
+  <div class="text-xs font-semibold text-green-400 mb-2">Iteration 3 --> 7 points, acquisition narrows</div>
   <div class="h-24 rounded bg-gray-800/50 flex items-center justify-center relative overflow-hidden">
     <div class="absolute bottom-0 left-0 right-0 h-12 opacity-60" style="background: linear-gradient(90deg, #3b82f6 0%, #22c55e 18%, #22c55e 40%, #3b82f6 55%, #ef4444 75%, #3b82f6 100%)"></div>
     <div class="absolute w-2 h-2 rounded-full bg-blue-400" style="left: 15%; bottom: 30%"></div>
@@ -159,7 +159,7 @@ The surrogate model gets more accurate with each trial, focusing search on the m
 </div>
 
 <div class="p-3 rounded border border-green-500/30 bg-green-500/5">
-  <div class="text-xs font-semibold text-green-400 mb-2">Iteration 4 -- converging on optimum</div>
+  <div class="text-xs font-semibold text-green-400 mb-2">Iteration 4 --> converging on optimum</div>
   <div class="h-24 rounded bg-gray-800/50 flex items-center justify-center relative overflow-hidden">
     <div class="absolute bottom-0 left-0 right-0 h-12 opacity-70" style="background: linear-gradient(90deg, #3b82f6 0%, #22c55e 18%, #22c55e 42%, #3b82f6 55%, #ef4444 75%, #3b82f6 100%)"></div>
     <div class="absolute w-2 h-2 rounded-full bg-blue-400" style="left: 15%; bottom: 30%"></div>
@@ -263,11 +263,8 @@ def objective(trial):
     min_samples_split = trial.suggest_int("min_samples_split", 2, 20)
 
     model = RandomForestClassifier(
-        n_estimators=n_estimators,
-        max_depth=max_depth,
-        min_samples_split=min_samples_split,
-        random_state=42,
-    )
+        n_estimators=n_estimators, max_depth=max_depth,
+        min_samples_split=min_samples_split, random_state=42)
     score = cross_val_score(model, X_train, y_train, cv=5, scoring="accuracy")
     return score.mean()
 
@@ -276,7 +273,7 @@ study.optimize(objective, n_trials=100)
 ```
 
 <div class="mt-3 p-3 border-l-4 border-blue-500 bg-blue-500/10 text-sm">
-<strong>Key pattern:</strong> The objective function receives a <code>trial</code> object, uses it to sample hyperparameters via <code>suggest_*</code> methods, trains the model, and returns a score. Optuna internally builds a probabilistic model of which hyperparameters produce good scores and uses it to choose the next trial's parameters intelligently.
+<strong>Key pattern:</strong> The objective function receives a <code>trial</code> object, samples hyperparameters via <code>suggest_*</code> methods, trains the model, and returns a score. Optuna uses past results to choose the next trial's parameters intelligently.
 </div>
 
 ---
@@ -373,20 +370,17 @@ print(f"Trial #{best.number}: {best.value:.4f}")
 # All trials as a DataFrame for analysis
 import polars as pl
 df = pl.from_pandas(study.trials_dataframe())
-df.select(
-    "number", "value",
-    "params_n_estimators", "params_max_depth",
-).head(5)
+df.select("number", "value", "params_n_estimators", "params_max_depth").head(5)
 ```
 
 <div class="grid grid-cols-2 gap-4 mt-3">
 
 <div class="p-3 border-l-4 border-blue-500 bg-blue-500/10 text-sm">
-<strong>study.best_params</strong> -- dictionary of the best hyperparameters found across all trials.
+<strong>study.best_params</strong> -- returns the best hyperparameters as a dictionary.
 </div>
 
 <div class="p-3 border-l-4 border-green-500 bg-green-500/10 text-sm">
-<strong>study.trials_dataframe()</strong> -- returns a pandas DataFrame with every trial's parameters and scores.
+<strong>study.trials_dataframe()</strong> -- exports all trials as a pandas DataFrame.
 </div>
 
 </div>
@@ -410,86 +404,135 @@ def objective(trial):
         "n_estimators": trial.suggest_int("n_estimators", 50, 500),
         "learning_rate": trial.suggest_float("lr", 0.01, 0.3, log=True),
         "max_depth": trial.suggest_int("max_depth", 2, 10),
-        "subsample": trial.suggest_float("subsample", 0.5, 1.0),
-    }
+        "subsample": trial.suggest_float("subsample", 0.5, 1.0)}
     model = GradientBoostingRegressor(**params, random_state=42)
-    scores = cross_val_score(
-        model, X_train, y_train, cv=5, scoring="neg_mean_squared_error"
-    )
-    return scores.mean()
+    return cross_val_score(model, X_train, y_train,
+                           cv=5, scoring="neg_mean_squared_error").mean()
 
 study = optuna.create_study(direction="maximize")
 study.optimize(objective, n_trials=100)
 ```
 
 <div class="mt-3 p-3 border-l-4 border-orange-500 bg-orange-500/10 text-sm">
-<strong>Why maximize a negative value?</strong> scikit-learn's <code>neg_mean_squared_error</code> returns negative MSE so that higher is always better. Maximizing it means minimizing actual MSE.
+<strong>Why maximize?</strong> <code>neg_mean_squared_error</code> returns negative MSE, so maximizing it minimizes actual MSE.
 </div>
 
 ---
 layout: default
 ---
 
-# Visualizing the Optimization Process
+# Optimization History
 
-<div class="grid grid-cols-2 gap-6 mt-4">
+<div class="grid grid-cols-2 gap-4 mt-2">
 
 <div>
+
+<div class="text-sm opacity-70 mb-2">
+Plot how scores evolve across trials to confirm Optuna is learning.
+</div>
 
 ```python
 from optuna.visualization import (
     plot_optimization_history,
-    plot_param_importances,
-    plot_slice,
-    plot_contour,
 )
 
-# Score convergence over trials
-plot_optimization_history(study)
-
-# Which parameters matter most
-plot_param_importances(study)
-
-# Score vs. each parameter
-plot_slice(study)
-
-# 2D parameter interactions
-plot_contour(study)
+fig = plot_optimization_history(study)
+fig.show()
 ```
+
+<div class="mt-3 text-sm opacity-70">
+The <code>study</code> object from the previous slide already contains all 100 trials. This one-liner generates an interactive Plotly chart.
+</div>
+
+<div class="mt-3 p-2 rounded bg-gray-500/10 text-xs">
+<strong>Other useful plots:</strong>
+<code>plot_param_importances(study)</code>,
+<code>plot_slice(study)</code>,
+<code>plot_contour(study)</code>
+</div>
 
 </div>
 
 <div>
 
-<div class="space-y-3 text-sm">
-
-<div class="p-3 rounded border border-blue-500/30 bg-blue-500/5">
-  <div class="font-semibold text-blue-400">Optimization History</div>
-  <div class="text-xs opacity-70 mt-1">Shows how the best score converges over trials -- confirms the search is learning.</div>
+<!-- CSS mockup of an optimization history plot -->
+<div class="rounded border border-gray-600 bg-gray-900 p-3 relative" style="height: 240px;">
+  <div class="text-xs text-gray-400 mb-1 font-semibold">Optimization History</div>
+  <!-- Y-axis labels -->
+  <div class="absolute text-xs text-gray-500" style="left: 8px; top: 30px;">0.86</div>
+  <div class="absolute text-xs text-gray-500" style="left: 8px; top: 70px;">0.84</div>
+  <div class="absolute text-xs text-gray-500" style="left: 8px; top: 110px;">0.82</div>
+  <div class="absolute text-xs text-gray-500" style="left: 8px; top: 150px;">0.80</div>
+  <div class="absolute text-xs text-gray-500" style="left: 8px; top: 190px;">0.78</div>
+  <!-- Y-axis title -->
+  <div class="absolute text-xs text-gray-500" style="left: 2px; top: 115px; transform: rotate(-90deg) translateX(-50%); transform-origin: left center;">Score</div>
+  <!-- X-axis labels -->
+  <div class="absolute text-xs text-gray-500" style="left: 44px; bottom: 8px;">0</div>
+  <div class="absolute text-xs text-gray-500" style="left: 105px; bottom: 8px;">25</div>
+  <div class="absolute text-xs text-gray-500" style="left: 170px; bottom: 8px;">50</div>
+  <div class="absolute text-xs text-gray-500" style="left: 233px; bottom: 8px;">75</div>
+  <div class="absolute text-xs text-gray-500" style="right: 12px; bottom: 8px;">100</div>
+  <!-- X-axis title -->
+  <div class="absolute text-xs text-gray-500" style="left: 50%; bottom: 0px; transform: translateX(-50%);">Trial</div>
+  <!-- Chart area -->
+  <div class="absolute" style="left: 40px; right: 12px; top: 28px; bottom: 24px;">
+    <!-- Grid lines -->
+    <div class="absolute w-full border-t border-gray-700/50" style="top: 0%;"></div>
+    <div class="absolute w-full border-t border-gray-700/50" style="top: 25%;"></div>
+    <div class="absolute w-full border-t border-gray-700/50" style="top: 50%;"></div>
+    <div class="absolute w-full border-t border-gray-700/50" style="top: 75%;"></div>
+    <div class="absolute w-full border-t border-gray-700/50" style="top: 100%;"></div>
+    <!-- Scattered trial dots (blue, noisy, trending upward) -->
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 2%; top: 82%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 5%; top: 90%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 8%; top: 70%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 11%; top: 60%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 14%; top: 75%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 18%; top: 55%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 21%; top: 65%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 25%; top: 50%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 28%; top: 72%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 32%; top: 45%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 35%; top: 58%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 38%; top: 40%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 42%; top: 52%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 45%; top: 35%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 48%; top: 48%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 52%; top: 30%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 55%; top: 42%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 58%; top: 55%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 62%; top: 28%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 65%; top: 38%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 68%; top: 22%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 72%; top: 35%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 75%; top: 20%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 78%; top: 30%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 82%; top: 18%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 85%; top: 25%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 88%; top: 15%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 92%; top: 22%;"></div>
+    <div class="absolute rounded-full bg-blue-400/70" style="width: 5px; height: 5px; left: 95%; top: 12%;"></div>
+    <!-- Best value step line (red/orange, stepping up) -->
+    <svg class="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <polyline points="0,82 8,70 11,60 18,55 25,50 32,45 38,40 45,35 52,30 62,28 68,22 75,20 82,18 88,15 100,12" fill="none" stroke="#f97316" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+    </svg>
+  </div>
+  <!-- Legend -->
+  <div class="absolute flex items-center gap-3 text-xs" style="right: 12px; top: 12px;">
+    <span class="flex items-center gap-1"><span class="inline-block rounded-full bg-blue-400/70" style="width: 6px; height: 6px;"></span><span class="text-gray-400">Trial</span></span>
+    <span class="flex items-center gap-1"><span class="inline-block bg-orange-500" style="width: 12px; height: 2px;"></span><span class="text-gray-400">Best</span></span>
+  </div>
 </div>
 
-<div class="p-3 rounded border border-green-500/30 bg-green-500/5">
-  <div class="font-semibold text-green-400">Parameter Importances</div>
-  <div class="text-xs opacity-70 mt-1">Ranks which hyperparameters affect the objective score the most.</div>
-</div>
-
-<div class="p-3 rounded border border-orange-500/30 bg-orange-500/5">
-  <div class="font-semibold text-orange-400">Slice Plot</div>
-  <div class="text-xs opacity-70 mt-1">Score vs. each parameter individually -- reveals optimal ranges.</div>
-</div>
-
-<div class="p-3 rounded border border-purple-500/30 bg-purple-500/5">
-  <div class="font-semibold text-purple-400">Contour Plot</div>
-  <div class="text-xs opacity-70 mt-1">2D heatmap showing interactions between two parameters.</div>
+<div class="mt-2 text-xs opacity-70">
+Each dot is one trial's score. The line tracks the best score found so far -- a rising line confirms the search is learning.
 </div>
 
 </div>
 
 </div>
 
-</div>
-
-<div class="mt-3 text-xs opacity-70">
+<div class="mt-2 text-xs opacity-70">
 Source: <a href="https://optuna.readthedocs.io/en/stable/reference/visualization/index.html">Optuna Visualization Documentation</a>
 </div>
 
@@ -582,13 +625,10 @@ The define-by-run API makes conditional hyperparameter spaces trivial -- just us
 ```python
 def objective(trial):
     classifier = trial.suggest_categorical("classifier", ["rf", "svm", "knn"])
-
     if classifier == "rf":
         n_estimators = trial.suggest_int("rf_n_estimators", 50, 500)
         max_depth = trial.suggest_int("rf_max_depth", 2, 30)
-        model = RandomForestClassifier(
-            n_estimators=n_estimators, max_depth=max_depth, random_state=42,
-        )
+        model = RandomForestClassifier(n_estimators=n_estimators, max_depth=max_depth)
     elif classifier == "svm":
         C = trial.suggest_float("svm_C", 0.01, 100, log=True)
         kernel = trial.suggest_categorical("svm_kernel", ["linear", "rbf"])
@@ -596,12 +636,11 @@ def objective(trial):
     else:
         n_neighbors = trial.suggest_int("knn_n", 3, 50)
         model = KNeighborsClassifier(n_neighbors=n_neighbors)
-
     return cross_val_score(model, X, y, cv=5, scoring="accuracy").mean()
 ```
 
 <div class="mt-3 p-3 border-l-4 border-green-500 bg-green-500/10 text-sm">
-<strong>Define-by-run advantage:</strong> SVM parameters like <code>C</code> and <code>kernel</code> are only suggested when the classifier is "svm". In scikit-learn's GridSearchCV or RandomizedSearchCV, you would need separate searches for each model type. With Optuna, all model types and their specific hyperparameters are searched in a single optimization run.
+<strong>Define-by-run advantage:</strong> Each branch only suggests parameters relevant to that classifier. Unlike GridSearchCV, Optuna searches all model types and their hyperparameters in a single run.
 </div>
 
 ---
